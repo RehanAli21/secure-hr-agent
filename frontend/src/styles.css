@@ -1,16 +1,26 @@
 /* All the styling of the app. Plain CSS, no framework. */
 
+/* The one typeface, kept in the project so the page never calls another website. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("./fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 :root {
-  --background: #f5f6f8;
+  --background: #eef3f1;
   --surface: #ffffff;
-  --text: #1d2330;
-  --muted: #6b7280;
-  --border: #d9dde3;
-  --accent: #2f5bd3;
-  --accent-text: #ffffff;
-  --error: #b42318;
-  --error-background: #fdecea;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: #14271f;
+  --muted: #54665f;
+  --border: #cbd8d2;
+  --green: #1f7a63; /* things you can press */
+  --green-dark: #0f3d33; /* the sidebar */
+  --green-light: #b9d3ca; /* quiet text on the sidebar */
+  --yellow: #ffc83d; /* ONLY for "waiting for your decision", so it always means the same thing */
+  --error: #a3271b;
+  font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  line-height: 1.5;
   color: var(--text);
 }
 
@@ -23,13 +33,20 @@ body {
   background: var(--background);
 }
 
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* ---------- Buttons and fields ---------- */
+
 button {
   font: inherit;
-  padding: 8px 16px;
+  color: inherit;
+  background: none;
   border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--accent-text);
   cursor: pointer;
 }
 
@@ -38,229 +55,500 @@ button:disabled {
   cursor: default;
 }
 
+button.primary,
 button.secondary {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-input {
-  font: inherit;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
+  padding: 9px 18px;
   border-radius: 6px;
-  width: 100%;
+  font-weight: 600;
 }
 
-.muted {
-  color: var(--muted);
+button.primary {
+  background: var(--green);
+  color: white;
 }
 
-.error {
-  color: var(--error);
+button.primary:hover:enabled {
+  background: var(--green-dark);
 }
 
-.center {
+button.secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+button.secondary:hover:enabled {
+  border-color: var(--green);
+}
+
+/* People who use the keyboard must always see where they are. */
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline-width: 2px;
+  outline-offset: -1px; /* sits on the border, instead of drawing a second box */
+}
+
+.sidebar :focus-visible {
+  outline-color: white;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.loading {
   text-align: center;
   margin-top: 40vh;
+  color: var(--muted);
 }
 
 /* ---------- Login ---------- */
 
 .login-page {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  background: var(--surface);
+}
+
+.login-story {
+  background: var(--green-dark);
+  color: white;
+  padding: 48px 56px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.login-story h1 {
+  font-size: clamp(36px, 5vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  max-width: 12ch;
+  text-wrap: balance; /* even lines, no lonely word at the end */
+}
+
+.login-story p {
+  margin-top: 20px;
+  max-width: 46ch;
+  font-size: 18px;
+  color: var(--green-light);
 }
 
 .login-box {
+  align-self: center;
+  justify-self: center;
   width: 100%;
-  max-width: 360px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 24px;
+  max-width: 400px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
-.login-box h1 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.login-box p {
-  margin: 0;
+.login-box h2 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
 }
 
 .login-box label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.login-box input:not([type="checkbox"]) {
+  font: inherit;
+  font-weight: 400;
+  padding: 11px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+}
+
+.login-box .checkbox {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+}
+
+.login-box input[type="checkbox"] {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+}
+
+.login-error {
+  color: var(--error);
+}
+
+/* ---------- The page: sidebar on the left, chat on the right ---------- */
+
+.chat-page {
+  height: 100vh;
+  height: 100dvh; /* phones: the height that is really visible, without the browser's bars */
+  display: grid;
+  grid-template-columns: 280px 1fr;
+}
+
+.sidebar {
+  background: var(--green-dark);
+  color: white;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+.new-chat {
+  padding: 10px 14px;
+  border: 1px solid var(--green-light);
+  border-radius: 6px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.new-chat:hover:enabled {
+  background: white;
+  color: var(--green-dark);
+}
+
+.sidebar-examples {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-examples h2 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.sidebar-examples button {
+  padding: 7px 0;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--green-light);
+}
+
+.sidebar-examples button:hover:enabled {
+  color: white;
+  text-decoration: underline;
+}
+
+.account {
+  margin-top: auto; /* pushes it to the bottom */
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.account-text span {
   font-size: 14px;
+  color: var(--green-light);
+}
+
+.account button {
+  text-decoration: underline;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 /* ---------- Chat ---------- */
 
-.chat-page {
-  height: 100vh;
-  max-width: 800px;
-  margin: 0 auto;
+.chat {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-}
-
-.chat-page header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-
-.chat-page header .muted {
-  flex: 1; /* pushes the buttons to the right */
-  font-size: 14px;
+  min-width: 0; /* lets long words and charts shrink instead of pushing the page wider */
+  min-height: 0;
 }
 
 .messages {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  scrollbar-gutter: stable both-edges; /* the messages stay in line with the box when a scrollbar appears */
+}
+
+/* The messages and the box share this width, so their edges line up. */
+.column {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.messages .column {
+  min-height: 100%;
+  padding-top: 32px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 24px;
 }
 
-.hint {
-  text-align: center;
-  margin-top: 30vh;
+.welcome {
+  margin: auto 0;
 }
 
-.bubble {
-  max-width: 80%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  white-space: pre-wrap; /* keep the line breaks in the agent's answers */
-  line-height: 1.4;
+.welcome h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
 }
 
-.bubble.you {
-  align-self: flex-end;
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
-.bubble.assistant {
-  align-self: flex-start;
-  background: var(--background);
-}
-
-.bubble.error {
-  align-self: flex-start;
-  background: var(--error-background);
-  color: var(--error);
-}
-
-/* A message, plus its Confirm card if it has one. */
-.message-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tools {
-  margin-top: 6px;
-  font-size: 12px;
+.welcome p {
+  margin: 12px 0 28px;
   color: var(--muted);
+  font-size: 18px;
 }
 
-.composer {
-  display: flex;
-  gap: 8px;
-  padding: 12px 16px;
+.welcome-examples {
   border-top: 1px solid var(--border);
 }
 
-.small {
-  font-size: 13px;
+.welcome-examples button {
+  display: block;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--green);
+  border-bottom: 1px solid var(--border);
+}
+
+.welcome-examples button:hover:enabled {
+  color: var(--green-dark);
+  border-bottom-color: var(--green);
+}
+
+.message {
+  overflow-wrap: anywhere;
+}
+
+.message.you {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 10px 16px;
+  border-radius: 14px 14px 2px 14px;
+  background: #d3e4dd;
+  white-space: pre-wrap; /* keep the line breaks you typed */
+}
+
+.message.error {
+  padding-left: 14px;
+  border-left: 3px solid var(--error);
+  color: var(--error);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.message.error button {
+  color: var(--text);
+}
+
+.formatted {
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formatted ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.formatted li + li {
+  margin-top: 4px;
+}
+
+.tools {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- Waiting for an answer ---------- */
+
+.working {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums; /* the seconds don't jump around */
+}
+
+.working-bar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--border) 40%, var(--green) 50%, var(--border) 60%);
+  background-size: 300% 100%;
+  animation: slide 1.4s linear infinite;
+}
+
+.working-note {
+  width: 100%;
+  font-size: 14px;
+}
+
+@keyframes slide {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ---------- The box to type in ---------- */
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+  padding-bottom: 24px;
+}
+
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 12px 14px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  resize: none;
 }
 
 /* ---------- Confirm card (a big change waiting for the user) ---------- */
 
 .confirm-card {
-  align-self: flex-start;
-  max-width: 80%;
-  padding: 12px 14px;
-  border: 2px solid var(--accent);
-  border-radius: 12px;
-  background: var(--surface);
+  margin-top: 16px;
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: var(--yellow);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
-/* Once it is decided, the card goes quiet. */
-.confirm-card.done,
-.confirm-card.cancelled,
-.confirm-card.failed {
-  border-color: var(--border);
+.confirm-card h3 {
+  font-size: 16px;
 }
 
-.confirm-title {
-  font-weight: 600;
+.confirm-summary {
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .confirm-buttons {
+  margin-top: 6px;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.confirm-result {
-  font-weight: 600;
+.confirm-card button.primary {
+  background: var(--green-dark);
+}
+
+.confirm-card button.secondary {
+  background: transparent;
+  border-color: var(--green-dark);
+}
+
+.countdown {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Once it is decided, the yellow goes away: nothing is waiting any more. */
+.confirm-card.done,
+.confirm-card.cancelled,
+.confirm-card.failed,
+.confirm-card.expired {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.confirm-card.done h3 {
+  color: var(--green);
+}
+
+.confirm-card.failed h3 {
+  color: var(--error);
+}
+
+.confirm-card.done .confirm-summary,
+.confirm-card.cancelled .confirm-summary,
+.confirm-card.failed .confirm-summary,
+.confirm-card.expired .confirm-summary {
+  font-size: 17px;
 }
 
 /* ---------- Chart (numbers about many people) ---------- */
 
 .chart-card {
-  align-self: flex-start;
-  width: 80%;
-  margin: 0;
-  padding: 12px 14px;
+  margin: 16px 0 0;
+  padding: 20px 20px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 }
 
 .chart-card figcaption {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+}
+
+.chart-card figcaption span,
+.chart-card summary {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .chart-card summary {
   cursor: pointer;
-  color: var(--muted);
-  font-size: 0.9em;
 }
 
 .chart-card table {
-  margin-top: 6px;
+  margin-top: 8px;
   border-collapse: collapse;
 }
 
 .chart-card td {
-  padding: 2px 12px 2px 0;
+  padding: 4px 24px 4px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -269,9 +557,62 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
-/* On a phone, use the whole width. */
-@media (max-width: 600px) {
-  .chart-card {
-    width: 100%;
+/* ---------- Phones and small windows ---------- */
+
+@media (max-width: 820px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-story {
+    padding: 28px 24px;
+    gap: 28px;
+  }
+
+  .login-box {
+    align-self: start;
+    padding: 28px 24px;
+  }
+
+  .chat-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* The sidebar becomes a bar at the top. */
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .sidebar-examples,
+  .account-text {
+    display: none;
+  }
+
+  .new-chat {
+    margin-left: auto;
+    padding: 6px 12px;
+  }
+
+  .account {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .column {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Some people get sick from moving things: respect their setting. */
+@media (prefers-reduced-motion: reduce) {
+  .working-bar {
+    animation: none;
   }
 }

@@ -167,6 +167,11 @@ POST /chat "What is my job title?"
 - The model **can't see the token**: tools are built inside `make_tools(session)`, so they use the
   session without it ever being a parameter the model sees.
 - A made-up tool name or argument is refused before anything runs.
+- When the service starts, it asks Ollama to load the model in the background (`load_model` in
+  `app/llm.py`), so the first question doesn't have to wait for that. Ollama then keeps the model in
+  memory for 30 minutes after the last question (`KEEP_ALIVE`; its own default is 5 minutes).
+- One answer of the model may take 2 minutes. After that the user gets a 504 "took too long, try
+  again in a minute". A 503 means Ollama can't be reached at all, or refused the question.
 - At most 8 tool calls per message, and at most 5 minutes (`TURN_TIMEOUT_SECONDS`, checked between
   steps), so a confused model can't loop forever. If it is stopped after a tool that changes
   something, the reply says so, so the user doesn't think nothing happened and ask again.

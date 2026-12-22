@@ -34,7 +34,7 @@ export default function App() {
   }
 
   if (me === undefined) {
-    return <p className="muted center">Loading...</p>;
+    return <p className="loading">Loading...</p>;
   }
   if (me === null) {
     return <LoginPage onLoggedIn={checkLogin} />;

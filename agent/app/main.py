@@ -5,13 +5,28 @@
 # The AI proposes, the API decides: this service never touches the database.
 # It has login, logout, "who am I?" and the chat itself (POST /chat).
 
+from contextlib import asynccontextmanager
+from threading import Thread
+from typing import AsyncGenerator
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app import crud_api
+from app import crud_api, llm
 from app.routers import actions, auth, chat
 
-app = FastAPI(title="Gatekeeper HR Agent")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """FastAPI runs this when the service starts (before "yield") and stops (after it)."""
+    # Loading the model can take a minute, so do it now and not during the first question.
+    # In a separate thread: the service answers right away, and people can already log in.
+    # daemon=True: if the service stops, it does not wait for the loading to finish.
+    Thread(target=llm.load_model, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Gatekeeper HR Agent", lifespan=lifespan)
 
 app.include_router(auth.router)
 app.include_router(chat.router)

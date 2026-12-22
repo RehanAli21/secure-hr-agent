@@ -13,10 +13,10 @@ type Props = {
   chart: Chart;
 };
 
-// The page's own accent blue (styles.css). One colour, because a chart here has one series.
-const COLOR = "#2f5bd3";
-const GRID = "#e5e7eb"; // light grey: the grid helps, but must not compete with the data
-const TEXT = "#6b7280";
+// The page's own green (styles.css). One colour, because a chart here has one series.
+const COLOR = "#1f7a63";
+const GRID = "#dce5e1"; // light: the grid helps, but must not compete with the data
+const TEXT = "#54665f";
 
 // 104325.5 -> "104,325.5" (the numbers have no currency, so we never add one)
 function formatNumber(value: number): string {
@@ -30,7 +30,7 @@ export default function ChartCard({ chart }: Props) {
     <figure className="chart-card">
       <figcaption>
         <strong>{chart.title}</strong>
-        <span className="muted">{chart.details}</span>
+        <span>{chart.details}</span>
       </figcaption>
 
       {chart.kind === "bar" ? (
@@ -40,7 +40,7 @@ export default function ChartCard({ chart }: Props) {
             <CartesianGrid horizontal={false} stroke={GRID} />
             <XAxis type="number" tick={axisText} tickFormatter={formatNumber} stroke={GRID} />
             <YAxis type="category" dataKey="label" width={130} tick={axisText} stroke={GRID} />
-            <Tooltip formatter={(value: number) => formatNumber(value)} cursor={{ fill: "#f3f4f6" }} />
+            <Tooltip formatter={(value: number) => formatNumber(value)} cursor={{ fill: "#eef3f1" }} />
             {/* Thin bars with a rounded end, square where they start. */}
             <Bar dataKey="value" name="Value" fill={COLOR} barSize={18} radius={[0, 4, 4, 0]} />
           </BarChart>

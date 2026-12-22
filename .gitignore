@@ -8,3 +8,6 @@ dist/
 
 # The agent's traces (app/tracing.py): they stay on this computer.
 traces/
+
+# A personal Laravel (PHP) copy of backend/, for learning Laravel. Not part of this project.
+laravel-backend/
